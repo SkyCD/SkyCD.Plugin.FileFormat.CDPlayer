@@ -1,0 +1,9 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        cd_player:
+          exceptions:
+            cd_player_encoding_exception: "Nepavyko iškoduoti CDPlayer.ini failo naudojant „{0}“ koduotės režimą."
+            cd_player_file_size_limit_exceeded_exception: "CDPlayer.ini failas viršija {0} baitų ribą."
+            cd_player_invalid_format_exception: "Faile nėra atpažįstamų CDPlayer.ini garso diskų sekcijų."

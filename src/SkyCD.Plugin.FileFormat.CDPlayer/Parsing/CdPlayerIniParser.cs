@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using SkyCD.Text.Encodings;
 using SkyCD.Plugin.FileFormat.CDPlayer.Exceptions;
 using SkyCD.Plugin.FileFormat.CDPlayer.Models;
@@ -73,8 +74,10 @@ public static class CdPlayerIniParser
     public static CdPlayerIniReportDocument Parse(
         Stream stream,
         long maxSizeBytes = DefaultMaxFileSizeBytes,
-        Encoding? preferredEncoding = null)
+        Encoding? preferredEncoding = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (stream.CanSeek && stream.Length > maxSizeBytes)
         {
             throw new CdPlayerFileSizeLimitExceededException(maxSizeBytes);
@@ -93,7 +96,7 @@ public static class CdPlayerIniParser
             bufferSize: 4096,
             leaveOpen: true);
 
-        var sections = ReadSections(reader, maxLinesToInspect: null, maxSizeBytes: maxSizeBytes);
+        var sections = ReadSections(reader, maxLinesToInspect: null, maxSizeBytes: maxSizeBytes, cancellationToken: cancellationToken);
 
         var cdSections = sections.Where(IsPlausibleCdSection).ToList();
         if (cdSections.Count == 0)
@@ -110,6 +113,7 @@ public static class CdPlayerIniParser
 
         foreach (var section in cdSections)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var sectionId = section.SectionName;
             var keys = section.Entries;
 
@@ -416,7 +420,8 @@ public static class CdPlayerIniParser
         return true;
     }
 
-    private static List<IniSection> ReadSections(TextReader reader, int? maxLinesToInspect = null, long? maxSizeBytes = null)
+    private static List<IniSection> ReadSections(TextReader reader, int? maxLinesToInspect = null, long? maxSizeBytes = null,
+        CancellationToken cancellationToken = default)
     {
         var sections = new List<IniSection>();
         IniSection? currentSection = null;
@@ -426,6 +431,7 @@ public static class CdPlayerIniParser
         string? line;
         while ((line = reader.ReadLine()) is not null)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             linesRead++;
             bytesEstimated += line.Length + 2;
 
