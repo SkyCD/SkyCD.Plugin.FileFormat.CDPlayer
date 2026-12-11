@@ -1,16 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.Plugin.FileFormat.CDPlayer.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.CDPlayer;
 
-/// <summary>
-/// File format capability plugin for importing CDPlayer.ini Audio CD databases.
-/// </summary>
-public sealed class CdPlayerIniPlugin : IFileFormatPluginCapability
+/// <summary>Reads classic Windows CD Player databases as catalog records.</summary>
+public sealed class CdPlayerIniPlugin : IFileReader, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -21,48 +22,34 @@ public sealed class CdPlayerIniPlugin : IFileFormatPluginCapability
             CanRead: true,
             CanWrite: false);
 
-    public Task<FileFormatReadResult> ReadAsync(
-        FileFormatReadRequest request,
-        CancellationToken cancellationToken = default)
+    public bool CanHandleContent(Stream stream, string? fileName = null) =>
+        stream.CanSeek && CdPlayerIniParser.CanHandle(stream);
+
+    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            if (!request.Source.CanRead)
-            {
-                return Task.FromResult(new FileFormatReadResult
-                {
-                    Success = false,
-                    Error = "Source stream is not readable."
-                });
-            }
-
-            var document = CdPlayerIniParser.Parse(request.Source);
-            request.Progress?.Report(100);
-
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = true,
-                Payload = document
-            });
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = false,
-                Error = ex.Message
-            });
-        }
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
+        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata.AsReadOnly());
     }
 
-    public Task<FileFormatWriteResult> WriteAsync(
-        FileFormatWriteRequest request,
-        CancellationToken cancellationToken = default)
+    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string path,
+        Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        return Task.FromResult(new FileFormatWriteResult
+        cancellationToken.ThrowIfCancellationRequested();
+        await using var source = File.OpenRead(path);
+        var document = await Task.Run(() => CdPlayerIniParser.Parse(source, cancellationToken: cancellationToken),
+            cancellationToken).ConfigureAwait(false);
+        foreach (var row in document.Rows)
         {
-            Success = false,
-            Error = "Writing CDPlayer.ini files is not supported."
-        });
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return new CatalogRecord((string)row["nodeId"]!, (string)row["name"]!,
+                (string)row["kind"]! == "media" ? CatalogRecordKind.Media : CatalogRecordKind.File)
+            {
+                ParentId = (string?)row["parentId"],
+                Size = 0,
+                Properties = (Dictionary<string, object?>)row["properties"]!
+            };
+        }
+
+        metadata["importSummary"] = document.Summary;
     }
 }

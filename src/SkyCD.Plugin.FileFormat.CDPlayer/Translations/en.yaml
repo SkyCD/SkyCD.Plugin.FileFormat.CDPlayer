@@ -1,0 +1,9 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        cd_player:
+          exceptions:
+            cd_player_encoding_exception: "Could not decode the CDPlayer.ini file using the {0} encoding mode."
+            cd_player_file_size_limit_exceeded_exception: "The CDPlayer.ini file exceeds the {0} byte limit."
+            cd_player_invalid_format_exception: "The file contains no recognizable CDPlayer.ini audio CD sections."
