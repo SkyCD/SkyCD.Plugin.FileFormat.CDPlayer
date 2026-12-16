@@ -85,5 +85,3 @@ Not supported:
 
   The tests read sample `.ini` files kept in the repository, so running them needs no CD Player
   installation.
-
-Licensed under [MIT](LICENSE). Bundled dependencies keep their own licenses.
