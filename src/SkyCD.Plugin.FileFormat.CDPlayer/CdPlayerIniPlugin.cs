@@ -46,7 +46,7 @@ public sealed class CdPlayerIniPlugin : IFileReader, IContentAwareFileFormatCapa
             {
                 ParentId = (string?)row["parentId"],
                 Size = 0,
-                Properties = (Dictionary<string, object?>)row["properties"]!
+                Properties = new SkyCD.SDK.Properties.PropertiesCollection((Dictionary<string, object?>)row["properties"]!)
             };
         }
 
