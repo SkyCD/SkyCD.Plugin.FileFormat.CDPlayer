@@ -1,4 +1,5 @@
 using System;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -25,13 +26,17 @@ public sealed class CdPlayerIniPlugin : IFileReader, IContentAwareFileFormatCapa
     public bool CanHandleContent(Stream stream, string? fileName = null) =>
         stream.CanSeek && CdPlayerIniParser.CanHandle(stream);
 
-    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
+    public async Task ReadAsync(string sourcePath, ICatalog catalog, CancellationToken cancellationToken = default)
     {
         var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
-        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata.AsReadOnly());
+        await catalog.Items.ReplaceAsync(ReadRecordsAsync(sourcePath, metadata, cancellationToken), cancellationToken);
+        foreach (var (name, value) in metadata)
+        {
+            catalog.Properties[name] = value;
+        }
     }
 
-    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string path,
+    private static async IAsyncEnumerable<CatalogItem> ReadRecordsAsync(string path,
         Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -41,8 +46,8 @@ public sealed class CdPlayerIniPlugin : IFileReader, IContentAwareFileFormatCapa
         foreach (var row in document.Rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return new CatalogRecord((string)row["nodeId"]!, (string)row["name"]!,
-                (string)row["kind"]! == "media" ? CatalogRecordKind.Media : CatalogRecordKind.File)
+            yield return new CatalogItem((string)row["nodeId"]!, (string)row["name"]!,
+                (string)row["kind"]! == "media" ? CatalogItemKind.Media : CatalogItemKind.File)
             {
                 ParentId = (string?)row["parentId"],
                 Size = 0,
