@@ -10,8 +10,8 @@
         <Nullable>enable</Nullable>
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
-        <AssemblyTitle>CDPlayer.ini</AssemblyTitle>
-        <Description>Read-only import of CDPlayer.ini audio CD databases.</Description>
+        <AssemblyTitle>CDPlayer.ini Fileformats (readonly)</AssemblyTitle>
+        <Description>Read-only support for CDPlayer.ini audio CD databases.</Description>
     </PropertyGroup>
     <PropertyGroup>
         <Version>0.1.3</Version>
