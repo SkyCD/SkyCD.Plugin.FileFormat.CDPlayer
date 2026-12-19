@@ -4,13 +4,13 @@
 [![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.FileFormat.CDPlayer/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.FileFormat.CDPlayer/releases)
 [![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-# CDPlayer.ini
+# CDPlayer.ini Fileformats (readonly)
 
 This plugin lets SkyCD open `cdplayer.ini`, the plain text disc list kept by the CD Player that came
 with older versions of [Windows](https://www.microsoft.com/en-us/windows). Those files hold the
 artist, the album title and the track names for each audio disc. With the plugin installed, such a
 file opens as an ordinary SkyCD catalog: one entry per disc with its tracks underneath, and you can
-search them like any other catalog. Importing is read-only: SkyCD never changes the original file and
+search them like any other catalog. Opening is read-only: SkyCD never changes the original file and
 cannot save this format back.
 
 ## Installation
@@ -18,7 +18,7 @@ cannot save this format back.
 ### From the SkyCD marketplace (recommended)
 
 1. Open SkyCD and go to **Options → Plugins**.
-2. Search for "CDPlayer.ini" in the marketplace and choose **Install**.
+2. Search for "CDPlayer.ini Fileformats (readonly)" in the marketplace and choose **Install**.
 3. SkyCD activates the plugin; restart is not required.
 
 ### Manual installation
