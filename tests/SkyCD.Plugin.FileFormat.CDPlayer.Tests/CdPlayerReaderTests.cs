@@ -1,4 +1,6 @@
+using SkyCD.Testing;
 using System;
+using SkyCD.SDK.Models;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -24,13 +26,14 @@ public sealed class CdPlayerReaderTests
         Assert.True(plugin.CanHandleContent(stream));
         Assert.Equal(0, stream.Position);
 
-        var contents = Assert.IsAssignableFrom<IFileReader>(plugin).ReadAsync(path);
-        var records = await contents.Records.ToArrayAsync();
-        var discs = records.Where(record => record.Kind == CatalogRecordKind.Media).ToArray();
+        using var contents = new InMemoryCatalogRepository();
+        await Assert.IsAssignableFrom<IFileReader>(plugin).ReadAsync(path, contents);
+        var records = await contents.Items.GetAll().ToArrayAsync();
+        var discs = records.Where(record => record.Kind == CatalogItemKind.Media).ToArray();
         Assert.NotEmpty(discs);
-        Assert.All(records.Where(record => record.Kind == CatalogRecordKind.File), track =>
+        Assert.All(records.Where(record => record.Kind == CatalogItemKind.File), track =>
             Assert.Contains(discs, disc => disc.Id == track.ParentId));
-        Assert.IsType<CdPlayerIniImportSummary>(contents.Metadata["importSummary"]);
+        Assert.IsType<CdPlayerIniImportSummary>(contents.Properties["importSummary"]);
     }
 
     [Fact]
@@ -45,7 +48,7 @@ public sealed class CdPlayerReaderTests
             }
 
             var failure = await Assert.ThrowsAsync<CdPlayerFileSizeLimitExceededException>(async () =>
-                await new CdPlayerIniPlugin().ReadAsync(path).Records.ToArrayAsync());
+                await new CdPlayerIniPlugin().ReadAsync(path, new InMemoryCatalogRepository()));
             var detail = Assert.IsAssignableFrom<IExceptionTranslationArguments>(failure);
             Assert.Equal(CdPlayerIniParser.DefaultMaxFileSizeBytes, Assert.Single(detail.TranslationArguments));
         }
@@ -59,7 +62,6 @@ public sealed class CdPlayerReaderTests
     public async Task ReaderChecksCancellationBeforeOpeningTheFile()
     {
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
-            await new CdPlayerIniPlugin().ReadAsync("absent.ini", new CancellationToken(canceled: true))
-                .Records.ToArrayAsync());
+            await new CdPlayerIniPlugin().ReadAsync("absent.ini", new InMemoryCatalogRepository(), new CancellationToken(canceled: true)));
     }
 }
