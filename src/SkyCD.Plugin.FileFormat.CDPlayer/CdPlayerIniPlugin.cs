@@ -1,18 +1,21 @@
 using System;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.FileFormats;
+
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Detection;
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.CDPlayer.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.CDPlayer;
 
 /// <summary>Reads classic Windows CD Player databases as catalog records.</summary>
-public sealed class CdPlayerIniPlugin : IFileReader, IContentAwareFileFormatCapability
+public sealed class CdPlayerIniPlugin : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     public FileFormatDescriptor SupportedFormat =>
         new(
@@ -51,7 +54,7 @@ public sealed class CdPlayerIniPlugin : IFileReader, IContentAwareFileFormatCapa
             {
                 ParentId = (string?)row["parentId"],
                 Size = 0,
-                Properties = new SkyCD.SDK.Properties.PropertiesCollection((Dictionary<string, object?>)row["properties"]!)
+                Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection((Dictionary<string, object?>)row["properties"]!)
             };
         }
 
