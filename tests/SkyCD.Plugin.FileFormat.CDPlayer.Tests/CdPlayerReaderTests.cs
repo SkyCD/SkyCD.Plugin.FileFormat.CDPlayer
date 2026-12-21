@@ -1,6 +1,6 @@
 using SkyCD.Testing;
 using System;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.FileFormat.CDPlayer.Exceptions;
 using SkyCD.Plugin.FileFormat.CDPlayer.Models;
 using SkyCD.Plugin.FileFormat.CDPlayer.Parsing;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.FileFormats;
+
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.SDK.Localization;
 using Xunit;
 
@@ -27,7 +27,7 @@ public sealed class CdPlayerReaderTests
         Assert.Equal(0, stream.Position);
 
         using var contents = new InMemoryCatalogRepository();
-        await Assert.IsAssignableFrom<IFileReader>(plugin).ReadAsync(path, contents);
+        await Assert.IsAssignableFrom<IFileReaderCapability>(plugin).ReadAsync(path, contents);
         var records = await contents.Items.GetAll().ToArrayAsync();
         var discs = records.Where(record => record.Kind == CatalogItemKind.Media).ToArray();
         Assert.NotEmpty(discs);
