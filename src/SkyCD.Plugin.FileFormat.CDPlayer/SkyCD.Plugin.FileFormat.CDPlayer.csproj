@@ -14,7 +14,7 @@
         <Description>Read-only support for CDPlayer.ini audio CD databases.</Description>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.4</Version>
+        <Version>0.1.5</Version>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.CDPlayer</PackageProjectUrl>
@@ -22,5 +22,8 @@
     </PropertyGroup>
     <ItemGroup>
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="../../third-party-licenses/**" Pack="true" PackagePath="third-party-licenses/" />
     </ItemGroup>
 </Project>
